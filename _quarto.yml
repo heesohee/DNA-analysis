@@ -1,5 +1,5 @@
 # 로컬 미리보기용 설정 (quarto preview analysis.qmd)
-# 공개 페이지는 Bio-Edu 사이트(heesohee/bio-edu)가 이 저장소의 analysis.qmd를 가져와 만든다.
+# 공개 페이지는 Bioinfo Courses 사이트(heesohee/bioinfo-courses)가 이 저장소의 analysis.qmd를 가져와 만든다.
 project:
   type: default
   output-dir: _site
