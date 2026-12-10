@@ -1,0 +1,87 @@
+---
+title: "DNA-analysis"
+subtitle: "WES 변이 분석 파이프라인"
+toc: false
+code-tools: false
+---
+
+전장 엑솜(WES) VCF의 품질을 점검하고, 임상적으로 의미 있는 변이 후보를 골라내고, 샘플·유전자·단백질 위치 관점에서 해석하는 Python 패키지입니다.
+
+::: {.grid}
+::: {.g-col-12 .g-col-md-6}
+**무엇을 하나요**
+
+- **파싱**: VEP 형식 `CSQ` 주석과 샘플별 `GT:AD:DP:GQ` 값을 표로 바꾸고 VAF를 계산
+- **QC**: 판정률·깊이·이형/동형 비율·Ti/Tv, 변이 유형과 주석 사이의 모순 검사
+- **필터링**: 품질, 유전형, 기능, VAF, 집단 빈도(희귀 변이), 임상적 의의, 핫스팟 유전자
+- **해석**: OncoPrint, VAF 분포, Lollipop, SNV 스펙트럼, 유전자 동시 발생·배타성 검정
+:::
+
+::: {.g-col-12 .g-col-md-6}
+**핵심 결과** (합성 데이터 10샘플 × 100변이)
+
+- QC에서 Ti/Tv 0.59(엑솜 기대 2.6~3.3)와 주석 모순 72건을 찾아 데이터가 무작위로 만들어졌음을 확인
+- 1,000개 call 중 104개가 필터를 통과, 그중 30개가 핫스팟 유전자
+- KRAS G12/G13/Q61, BRAF V600, EGFR T790M·L858R 같은 알려진 핫스팟 확인
+- BRAF–EGFR 상호 배타 경향(p = 0.076), 10샘플이라 보정 후 유의한 쌍은 없음
+:::
+:::
+
+[분석 보고서 보기 →](analysis.qmd){.btn .btn-primary}
+[GitHub 저장소](https://github.com/heesohee/DNA-analysis){.btn .btn-secondary}
+
+::: {.callout-warning}
+`data/` 의 VCF는 교육용 **합성 데이터**입니다. 결과를 실제 임상·연구 해석에 쓰면 안 됩니다.
+:::
+
+## 결과 미리보기
+
+::: {layout-ncol=2}
+![샘플 QC](figures/sample_qc.png)
+
+![OncoPrint](figures/oncoprint.png)
+
+![SNV 스펙트럼](figures/snv_spectrum.png)
+
+![유전자 동시 발생·배타성](figures/cooccurrence.png)
+:::
+
+![핫스팟 유전자 Lollipop](figures/lollipop.png)
+
+## 빠른 시작
+
+```bash
+git clone https://github.com/heesohee/DNA-analysis.git && cd DNA-analysis
+python -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+
+python -m dna_analysis data/synthetic_wes_annotated.vcf -o results   # 표(CSV)와 그림(PNG) 저장
+pytest -q                                                             # 테스트
+```
+
+```python
+from dna_analysis import analyze
+
+result = analyze("data/synthetic_wes_annotated.vcf")
+result.qc                 # 샘플별 QC 지표
+result.annotation_issues  # 주석 모순 목록
+result.filtered           # 필터를 통과한 변이
+result.cooccurrence       # 유전자 쌍별 Fisher 검정
+```
+
+## 구조
+
+```
+src/dna_analysis/
+├── vcf_io.py       # VCF 로드: CSQ 헤더·값 파싱, GT/AD/DP/GQ → long format, VAF 계산
+├── qc.py           # 샘플 QC 지표, Ti/Tv, 주석 일관성 검사
+├── filters.py      # 필터링(희귀 변이 포함), 샘플별 변이 수 비교
+├── annotation.py   # HGVSp 파싱(1·3글자 표기), Consequence 영향도 점수
+├── spectrum.py     # SNV 6유형 분류(피리미딘 기준), 샘플별 스펙트럼
+├── cooccurrence.py # 유전자 x 샘플 행렬, 쌍별 Fisher 검정 + BH q값
+├── plots.py        # QC, OncoPrint, VAF, Lollipop, 스펙트럼, 동시 발생 그림
+├── config.py       # 핫스팟 유전자, 단백질 길이, 점수표, FilterConfig
+└── pipeline.py     # analyze() + CLI
+analysis.qmd        # 분석 보고서 (이 사이트의 두 번째 페이지)
+tests/              # pytest
+```

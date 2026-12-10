@@ -19,7 +19,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "nbconvert>=7", "ipykernel"]
+dev = ["pytest>=8"]
+docs = ["nbformat>=5", "nbclient>=0.10", "ipykernel>=6", "pyyaml>=6"]  # quarto render
 
 [project.scripts]
 dna-analysis = "dna_analysis.pipeline:main"

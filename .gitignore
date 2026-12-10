@@ -5,3 +5,11 @@ __pycache__/
 .pytest_cache/
 .ipynb_checkpoints/
 results/
+
+# Quarto
+_site/
+.quarto/
+*_files/
+
+/.quarto/
+**/*.quarto_ipynb

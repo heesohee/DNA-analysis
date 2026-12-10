@@ -1,0 +1,46 @@
+project:
+  type: website
+  output-dir: _site
+  render:
+    - index.qmd
+    - analysis.qmd
+
+lang: ko
+
+website:
+  title: "DNA-analysis"
+  description: "WES variant analysis in Python: VCF parsing, QC, filtering and visualization"
+  site-url: "https://heesohee.github.io/DNA-analysis/"
+  repo-url: "https://github.com/heesohee/DNA-analysis"
+  repo-actions: [source, issue]
+  navbar:
+    left:
+      - href: index.qmd
+        text: 개요
+      - href: analysis.qmd
+        text: 분석 보고서
+    right:
+      - icon: github
+        href: "https://github.com/heesohee/DNA-analysis"
+        aria-label: GitHub
+  page-footer:
+    center: "© 2024-2026 heesohee · MIT License · 합성 데이터 기반 예시 분석"
+
+format:
+  html:
+    theme:
+      light: flatly
+      dark: darkly
+    css: styles.css
+    toc: true
+    toc-depth: 3
+    code-fold: true
+    code-summary: "코드 보기"
+    code-tools: true
+    df-print: paged
+    fig-align: center
+    smooth-scroll: true
+
+execute:
+  echo: true
+  warning: false

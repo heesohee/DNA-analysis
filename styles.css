@@ -1,0 +1,12 @@
+/* 그림을 본문 너비에 맞춘다 (Jupyter retina 그림은 width 속성이 원본 크기로 붙는다) */
+figure img,
+img.figure-img,
+.cell-output-display img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* 다크 모드에서 흰 배경 그림이 튀지 않게 모서리만 둥글게 */
+.quarto-dark figure img {
+  border-radius: 6px;
+}
