@@ -1,9 +1,8 @@
 # DNA-analysis: WES 변이 분석 파이프라인
 
 [![tests](https://github.com/heesohee/DNA-analysis/actions/workflows/tests.yml/badge.svg)](https://github.com/heesohee/DNA-analysis/actions/workflows/tests.yml)
-[![site](https://github.com/heesohee/DNA-analysis/actions/workflows/site.yml/badge.svg)](https://heesohee.github.io/DNA-analysis/)
 
-**분석 보고서: <https://heesohee.github.io/DNA-analysis/>**
+**분석 보고서: [Bio-Edu › DNA 변이 분석](https://heesohee.github.io/bio-edu/dna/01-wes/analysis.html)**
 
 전장 엑솜(WES) VCF의 품질을 점검하고, 임상적으로 의미 있는 변이 후보를 골라내고, 샘플·유전자·단백질 위치 관점에서 해석하는 Python 패키지입니다.
 
@@ -30,7 +29,7 @@
 
 ![Lollipop](figures/lollipop.png)
 
-전체 분석 흐름과 해석은 [분석 보고서](https://heesohee.github.io/DNA-analysis/analysis.html)에 있습니다. 원본은 [analysis.qmd](analysis.qmd)이고, main에 push할 때마다 GitHub Actions가 코드를 다시 실행해 사이트를 갱신합니다.
+전체 분석 흐름과 해석은 [분석 보고서](https://heesohee.github.io/bio-edu/dna/01-wes/analysis.html)에 있습니다. 원본은 이 저장소의 [analysis.qmd](analysis.qmd)이고, [Bio-Edu](https://heesohee.github.io/bio-edu/) 강의 사이트가 이 파일을 가져와 코드를 다시 실행해 페이지를 만듭니다.
 
 ## 빠른 시작
 
@@ -92,9 +91,8 @@ src/dna_analysis/
 ├── config.py      # 핫스팟 유전자, 단백질 길이, 점수표, FilterConfig
 └── pipeline.py    # analyze() + CLI
 tests/             # pytest: 경계값을 담은 작은 VCF와 손으로 계산한 기대값으로 검증
-analysis.qmd       # 분석 보고서 (Quarto)
-index.qmd          # 사이트 첫 화면
-_quarto.yml        # 사이트 설정
+analysis.qmd       # 분석 보고서 (Quarto, Bio-Edu에 실림)
+_quarto.yml        # 로컬 미리보기 설정
 data/              # 합성 WES VCF
 figures/           # README용 그림
 ```
@@ -105,15 +103,16 @@ figures/           # README용 그림
 pytest -q
 ```
 
-## 보고서 사이트 만들기
+## 보고서 미리보기
 
 [Quarto](https://quarto.org)가 필요합니다.
 
 ```bash
 pip install -e ".[docs]"
-quarto preview          # 로컬에서 미리보기
-quarto render           # _site/ 에 정적 사이트 생성
+quarto preview analysis.qmd   # 로컬에서 미리보기
 ```
+
+공개 페이지는 [heesohee/bio-edu](https://github.com/heesohee/bio-edu)가 만듭니다. 이 저장소의 `main`을 바꾼 뒤에는 bio-edu 저장소의 Actions 탭에서 **사이트 배포 → Run workflow**를 누르면 반영됩니다.
 
 README 그림(`figures/`)은 CLI 결과에서 복사해 갱신합니다.
 
