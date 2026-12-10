@@ -1,6 +1,6 @@
 ---
 title: "WES 변이 분석 보고서"
-subtitle: "QC부터 OncoPrint·동시 발생 분석까지"
+description: "QC부터 OncoPrint·동시 발생 분석까지"
 # 이 페이지는 bio-edu 사이트에도 그대로 실리므로 보기 설정을 문서 안에 둔다
 format:
   html:
