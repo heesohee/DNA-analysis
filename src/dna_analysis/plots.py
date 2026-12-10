@@ -135,3 +135,76 @@ def plot_lollipop(
     axes[-1, 0].set_xlabel("Protein position (aa)")
     fig.tight_layout()
     return fig
+
+
+_SNV_COLORS = {
+    "C>A": "#1ebff0", "C>G": "#050708", "C>T": "#e62725",
+    "T>A": "#cbcacb", "T>C": "#a1cf64", "T>G": "#edc8c5",
+}
+
+
+def plot_qc(qc: pd.DataFrame, expected_titv: tuple[float, float] | None = None) -> Figure:
+    """샘플별 평균 깊이, 이형/동형 비율, Ti/Tv."""
+    fig, axes = plt.subplots(1, 3, figsize=(13, 3.6))
+    x = qc["Sample"]
+    axes[0].bar(x, qc["mean_DP"], color="#4c72b0")
+    axes[0].axhline(30, ls="--", lw=0.8, color="grey")
+    axes[0].set_title("Mean depth (DP)", loc="left")
+
+    axes[1].bar(x, qc["het_hom_ratio"], color="#55a868")
+    axes[1].set_title("Het / Hom-alt ratio", loc="left")
+
+    axes[2].bar(x, qc["ti_tv"], color="#c44e52")
+    if expected_titv:
+        axes[2].axhspan(*expected_titv, color="grey", alpha=0.2, label="expected WES range")
+        axes[2].legend(frameon=False, loc="upper right", fontsize=8)
+    axes[2].set_title("Ti/Tv (carried SNVs)", loc="left")
+    for ax in axes:
+        ax.tick_params(axis="x", rotation=90)
+        ax.spines[["top", "right"]].set_visible(False)
+    fig.tight_layout()
+    return fig
+
+
+def plot_spectrum(table: pd.DataFrame, title: str = "SNV spectrum") -> Figure:
+    """샘플별 6가지 치환 유형 비율(누적 막대)."""
+    frac = table.div(table.sum(axis=1).where(lambda s: s > 0), axis=0).fillna(0)
+    fig, ax = plt.subplots(figsize=(1.2 + 0.6 * len(frac), 3.8))
+    bottom = np.zeros(len(frac))
+    for cls in frac.columns:
+        ax.bar(frac.index, frac[cls], bottom=bottom, color=_SNV_COLORS.get(cls), label=cls,
+               edgecolor="white", linewidth=0.5)
+        bottom += frac[cls].to_numpy()
+    ax.set_ylim(0, 1)
+    ax.set_ylabel("Fraction of SNVs")
+    ax.set_title(title, loc="left")
+    ax.legend(bbox_to_anchor=(1.01, 1), loc="upper left", frameon=False)
+    ax.spines[["top", "right"]].set_visible(False)
+    fig.tight_layout()
+    return fig
+
+
+def plot_cooccurrence(pairs: pd.DataFrame, genes: Sequence[str]) -> Figure:
+    """유전자 쌍별 경향을 하삼각 히트맵으로. 색 = 방향(+ 동시 발생, - 배타) x -log10(p)."""
+    genes = list(genes)
+    score = pd.DataFrame(0.0, index=genes, columns=genes)
+    stars = pd.DataFrame("", index=genes, columns=genes)
+    for r in pairs.itertuples(index=False):
+        if r.gene_a in score.index and r.gene_b in score.index:
+            v = np.sign(r.log2_OR) * -np.log10(r.p)
+            score.loc[r.gene_b, r.gene_a] = score.loc[r.gene_a, r.gene_b] = v
+            mark = "*" if r.p < 0.05 else ""
+            stars.loc[r.gene_b, r.gene_a] = stars.loc[r.gene_a, r.gene_b] = mark
+    # 대각선과 위쪽은 비우고, 비게 되는 첫 행·마지막 열은 잘라낸다
+    score, stars = score.iloc[1:, :-1], stars.iloc[1:, :-1]
+    mask = np.triu(np.ones_like(score, dtype=bool), k=1)
+    lim = max(1.3, float(np.abs(score.to_numpy()).max()))
+    fig, ax = plt.subplots(figsize=(0.45 * len(genes) + 2.5, 0.45 * len(genes) + 1.2))
+    sns.heatmap(score, mask=mask, cmap="RdBu_r", center=0, vmin=-lim, vmax=lim, square=True,
+                annot=stars, fmt="", linewidths=0.5, linecolor="white", ax=ax,
+                cbar_kws={"label": "sign(log OR) x -log10(p)", "shrink": 0.6})
+    ax.set_title("Gene co-occurrence / exclusivity (* p < 0.05)", loc="left")
+    ax.set_xlabel("")
+    ax.set_ylabel("")
+    fig.tight_layout()
+    return fig

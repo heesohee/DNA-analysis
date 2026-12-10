@@ -16,12 +16,20 @@ def test_default_filter(mini_vcf):
     # v_kras/S1: VUS지만 핫스팟 유전자라 유지 / S2는 DP 10이라 제외
     # v_path/S1: 통과 / S2는 VAF 0.04라 제외
     # v_vus: 핫스팟이 아닌 VUS라 제외, v_syn: synonymous라 제외, v_lowq: FILTER가 PASS가 아님
+    # v_common: 집단 빈도 AF 0.2라 제외
     assert kept == {("v_kras", "S1"), ("v_path", "S1")}
 
 
 def test_hotspot_rescue_can_be_disabled(mini_vcf):
     calls = load_vcf(mini_vcf).calls
     assert _kept(calls, FilterConfig(rescue_hotspots=False)) == {("v_path", "S1")}
+
+
+def test_rare_variant_filter(mini_vcf):
+    calls = load_vcf(mini_vcf).calls
+    assert ("v_common", "S1") not in _kept(calls)
+    assert ("v_common", "S1") in _kept(calls, FilterConfig(max_af=None))
+    assert ("v_common", "S1") in _kept(calls, FilterConfig(max_af=0.5))
 
 
 def test_filter_thresholds_are_configurable(mini_vcf):
@@ -39,7 +47,7 @@ def test_is_hotspot_flag(mini_vcf):
 def test_variant_burden(mini_vcf):
     calls = load_vcf(mini_vcf).calls
     b = variant_burden(calls, filter_calls(calls)).set_index("Sample")
-    assert b.loc["S1", "carried"] == 5 and b.loc["S1", "filtered"] == 2
+    assert b.loc["S1", "carried"] == 6 and b.loc["S1", "filtered"] == 2
     assert b.loc["S2", "carried"] == 3 and b.loc["S2", "filtered"] == 0
 
 

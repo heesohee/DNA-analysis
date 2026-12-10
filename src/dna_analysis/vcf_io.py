@@ -28,8 +28,8 @@ VARIANT_COLUMNS = [
     "Gene", "Feature", "Consequence", "HGVSp", "Biotype", "CLIN_SIG", "AF",
 ]
 SAMPLE_COLUMNS = [
-    "Sample", "CHROM", "POS", "ID", "FILTER", "Gene", "Consequence", "HGVSp",
-    "Biotype", "CLIN_SIG", "GT", "AD_ref", "AD_alt", "DP", "GQ", "VAF",
+    "Sample", "CHROM", "POS", "ID", "REF", "ALT", "FILTER", "Gene", "Consequence", "HGVSp",
+    "Biotype", "CLIN_SIG", "AF", "GT", "AD_ref", "AD_alt", "DP", "GQ", "VAF",
 ]
 
 
@@ -119,16 +119,11 @@ def load_vcf(path: str | Path) -> VariantTables:
                 "CHROM": var.CHROM,
                 "POS": var.POS,
                 "ID": var.ID,
-                "FILTER": var.FILTER or "PASS",  # cyvcf2: PASS면 None
-            }
-            variant_rows.append({
-                **site,
                 "REF": var.REF,
                 "ALT": var.ALT[0] if var.ALT else None,
-                "QUAL": var.QUAL,
-                **ann,
-                "AF": af,
-            })
+                "FILTER": var.FILTER or "PASS",  # cyvcf2: PASS면 None
+            }
+            variant_rows.append({**site, "QUAL": var.QUAL, **ann, "AF": af})
 
             ad = _format_field(var, "AD", n, 2)
             dp = _format_field(var, "DP", n, 1)[:, 0]
@@ -143,6 +138,7 @@ def load_vcf(path: str | Path) -> VariantTables:
                     "HGVSp": ann["HGVSp"],
                     "Biotype": ann["Biotype"],
                     "CLIN_SIG": ann["CLIN_SIG"],
+                    "AF": af,
                     "GT": genotype_str(gts[i]),
                     "AD_ref": ad[i, 0],
                     "AD_alt": ad[i, 1],

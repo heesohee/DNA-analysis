@@ -40,6 +40,7 @@ class FilterConfig:
     - 유전형: 0/1 또는 1/1
     - 기능: Consequence에 exclude_consequences가 들어가면 제외
     - VAF: VAF >= min_vaf
+    - 희귀 변이: 집단 빈도 AF <= max_af (None이면 적용 안 함, AF가 없는 변이는 통과)
     - 임상적 의의: CLIN_SIG가 clin_sig에 포함
     - 핫스팟: rescue_hotspots가 True면 핫스팟 유전자는 임상적 의의 조건을 건너뛴다
       (품질·유전형·기능·VAF 조건은 그대로 적용)
@@ -48,6 +49,7 @@ class FilterConfig:
     min_dp: int = 30
     min_gq: int = 20
     min_vaf: float = 0.05
+    max_af: float | None = 0.01
     require_pass: bool = True
     exclude_consequences: tuple[str, ...] = ("synonymous",)
     clin_sig: frozenset[str] = frozenset({"Pathogenic", "Likely_pathogenic"})

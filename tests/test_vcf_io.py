@@ -35,8 +35,8 @@ def test_compute_vaf():
 def test_load_vcf_shapes_and_values(mini_vcf):
     t = load_vcf(mini_vcf)
     assert t.samples == ["S1", "S2"]
-    assert len(t.variants) == 5
-    assert len(t.calls) == 10
+    assert len(t.variants) == 6
+    assert len(t.calls) == 12
 
     v = t.variants.set_index("ID")
     assert v.loc["v_kras", "Gene"] == "KRAS"
@@ -48,6 +48,8 @@ def test_load_vcf_shapes_and_values(mini_vcf):
     c = t.calls.set_index(["ID", "Sample"])
     assert c.loc[("v_path", "S1"), "GT"] == "1/1"
     assert c.loc[("v_path", "S2"), "VAF"] == 2 / 50
+    assert c.loc[("v_common", "S1"), "AF"] == 0.2
+    assert c.loc[("v_common", "S1"), "REF"] == "A"
     missing = c.loc[("v_lowq", "S2")]
     assert missing["GT"] == "./."
     assert pd.isna(missing["DP"]) and pd.isna(missing["VAF"])

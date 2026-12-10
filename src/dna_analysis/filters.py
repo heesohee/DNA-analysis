@@ -28,11 +28,15 @@ def filter_calls(calls: pd.DataFrame, config: FilterConfig = FilterConfig()) -> 
 
     vaf_ok = calls["VAF"].fillna(0) >= config.min_vaf
 
+    rare = pd.Series(True, index=calls.index)
+    if config.max_af is not None:
+        rare = ~(calls["AF"] > config.max_af).fillna(False)  # AF가 없으면 희귀로 본다
+
     clin = calls["CLIN_SIG"].astype("string").str.strip().isin(config.clin_sig).fillna(False)
     if config.rescue_hotspots:
         clin |= is_hotspot
 
-    mask = quality & called & functional & vaf_ok & clin
+    mask = quality & called & functional & vaf_ok & rare & clin
     return calls.loc[mask].assign(is_hotspot=is_hotspot[mask]).reset_index(drop=True)
 
 
