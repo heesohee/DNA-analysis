@@ -1,6 +1,12 @@
 ---
 title: "WES 변이 분석 보고서"
 subtitle: "QC부터 OncoPrint·동시 발생 분석까지"
+# 이 페이지는 bio-edu 사이트에도 그대로 실리므로 보기 설정을 문서 안에 둔다
+format:
+  html:
+    code-fold: true
+    code-summary: "코드 보기"
+    fig-align: center
 ---
 
 전장 엑솜(WES) VCF의 품질을 점검하고, 임상적으로 의미 있는 변이 후보를 골라낸 뒤, 샘플·유전자·단백질 위치 관점에서 해석합니다.
